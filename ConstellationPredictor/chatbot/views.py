@@ -10,21 +10,19 @@ import io
 import base64
 import tempfile
 import os
+from gradio_client import Client, handle_file
 import google.generativeai as genai
-import whisper
-import numpy as np
-from pydub import AudioSegment
-from pydub.utils import which
 from dotenv import load_dotenv
 load_dotenv()
 import os
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-genai.configure(api_key=os.getenv('API-KEY'))
-model = genai.GenerativeModel('gemini-2.0-flash')
+genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
+model = genai.GenerativeModel('gemini-3-flash-preview')
 
-whisper_model = whisper.load_model("medium")
+# Initialize Gradio Whisper client
+whisper_client = Client("rverma0631/Whisper")
 
 def chatbot(request):
     return render(request, 'index.html')
@@ -77,32 +75,43 @@ def speech_to_text(request):
         if language not in ['en', 'hi']:
             language = 'en'  
         
-        with tempfile.NamedTemporaryFile(suffix='.webm', delete=False) as temp_input:
+        # Detect file extension from uploaded file
+        file_ext = '.webm'  # Default
+        if hasattr(audio_file, 'name') and audio_file.name:
+            if '.' in audio_file.name:
+                file_ext = '.' + audio_file.name.split('.')[-1]
+        
+        # Save uploaded file temporarily
+        with tempfile.NamedTemporaryFile(suffix=file_ext, delete=False) as temp_file:
             for chunk in audio_file.chunks():
-                temp_input.write(chunk)
-            temp_input_path = temp_input.name
+                temp_file.write(chunk)
+            temp_file_path = temp_file.name
+        
+        # Validate file size
+        file_size = os.path.getsize(temp_file_path)
+        logger.info(f"Processing audio file: {temp_file_path}, size: {file_size} bytes, extension: {file_ext}")
+        
+        if file_size == 0:
+            os.unlink(temp_file_path)
+            return JsonResponse({
+                'error': 'Uploaded audio file is empty'
+            }, status=400)
         
         try:
-            # Convert audio to format compatible with Whisper
-            audio_segment = AudioSegment.from_file(temp_input_path)
-            
-            # Convert to WAV format for Whisper
-            with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_wav:
-                audio_segment.export(temp_wav.name, format="wav")
-                temp_wav_path = temp_wav.name
-            
-            # Transcribe using Whisper
-            result = whisper_model.transcribe(
-                temp_wav_path, 
-                language=language,
-                fp16=False 
+            # Transcribe using Gradio Whisper API
+            result = whisper_client.predict(
+                audio=handle_file(temp_file_path),
+                api_name="/transcribe"
             )
             
-            transcript = result['text'].strip()
-            detected_language = result.get('language', language)
+            logger.info(f"Whisper API result: {result}")
             
-            os.unlink(temp_input_path)
-            os.unlink(temp_wav_path)
+            # Parse result - OpenAI Whisper returns the transcript as a string
+            transcript = result.strip() if isinstance(result, str) else str(result).strip()
+            detected_language = language
+            
+            # Clean up temp file
+            os.unlink(temp_file_path)
             
             return JsonResponse({
                 'transcript': transcript,
@@ -111,15 +120,19 @@ def speech_to_text(request):
             })
             
         except Exception as e:
-            # Clean up temp files on error
-            if os.path.exists(temp_input_path):
-                os.unlink(temp_input_path)
-            if 'temp_wav_path' in locals() and os.path.exists(temp_wav_path):
-                os.unlink(temp_wav_path)
-            raise e
+            logger.error(f"Whisper API error: {str(e)}", exc_info=True)
+            # Clean up temp file on error
+            if os.path.exists(temp_file_path):
+                os.unlink(temp_file_path)
+            
+            # Return user-friendly error
+            return JsonResponse({
+                'error': 'Speech recognition service is temporarily unavailable. Please try again.',
+                'details': str(e)
+            }, status=503)
             
     except Exception as e:
-        logger.error(f"Error in speech_to_text: {str(e)}")
+        logger.error(f"Error in speech_to_text: {str(e)}", exc_info=True)
         return JsonResponse({
             'error': 'Failed to process audio'
         }, status=500)

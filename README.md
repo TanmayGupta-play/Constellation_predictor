@@ -1,350 +1,286 @@
 # Constellation Predictor 🌟
 
-A comprehensive web application for constellation identification and exploration, featuring AI-powered image recognition, real-time location services, and multilingual chatbot assistance.
+An AI-powered web application for constellation identification and exploration, featuring YOLO-based image recognition (via Hugging Face Space API), real-time GPS location services, and multilingual chatbot assistance with speech capabilities.
 
-## Features
+## ✨ Features
 
 ### 🔍 **Smart Constellation Detection**
-
-- Upload images for AI-powered constellation identification
-- Real-time database predictions with comprehensive constellation data
-- Trained on COCO dataset to distinguish celestial objects from everyday items
+- **Cloud AI Inference**: Constellation detection powered by a custom YOLOv8 model hosted on [Hugging Face Spaces](https://huggingface.co/spaces/rverma0631/Constellation_YOLO)
+- **16 Supported Constellations**: Aquila, Boötes, Canis Major, Canis Minor, Cassiopeia, Cygnus, Gemini, Leo, Lyra, Moon, Orion, Pleiades, Sagittarius, Scorpius, Taurus, Ursa Major
+- **Real-time Processing**: Instant constellation recognition from uploaded images
 
 ### 🗺️ **Interactive Constellation Locator**
-
-- GPS-based nearest constellation finder
-- Built-in compass navigation for mobile devices
-- Calibration features for accurate positioning
+- **GPS Integration**: Automatic location detection for personalized sky mapping
+- **Compass Navigation**: Built-in calibration for accurate mobile positioning
+- **Nearest Constellation Finder**: Discover visible constellations based on your location
 
 ### 🤖 **Multilingual AI Chatbot**
+- **Dual Language Support**: English and Hindi with optimized speech recognition
+- **Voice Interaction**: Speech-to-text input and text-to-speech output
+- **Gemini AI Integration**: Powered by Google's advanced language model
+- **Constellation Knowledge Base**: Comprehensive astronomical information
 
-- English and Hindi language support with optimized Whisper model
-- Voice input and speech output capabilities
-- Comprehensive constellation knowledge base
+### 📊 **Constellation Database**
+- All 88 IAU-recognized constellations for browsing
+- Detailed metadata and astronomical information
+- High-quality constellation imagery
 
-### 📊 **Complete IAU Database**
+---
 
-- Access to all 88 officially recognized constellations
-- Detailed constellation information and metadata
-- Interactive database exploration
-
-## Installation
+## 🚀 Quick Start
 
 ### Prerequisites
 
-First, install `uv` package manager:
+Install `uv` package manager:
+
+**macOS/Linux:**
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
 **Windows:**
-
 ```bash
 winget install --id=astral-sh.uv -e
 ```
 
-**macOS/Linux:**
-
-```bash
-# Using curl
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Or using wget
-wget -qO- https://astral.sh/uv/install.sh | sh
-
-# For specific version
-curl -LsSf https://astral.sh/uv/0.7.16/install.sh | sh
-```
-
-### Setup Instructions
+### Installation
 
 1. **Clone the repository:**
-
    ```bash
-   git clone https://github.com/TanmayGupta-play/Constellation_predictor.git
-   cd Constellation_predictor
+   git clone <repository-url>
+   cd Constellation_Predict
    ```
 
-   _Alternatively, download as ZIP from the [GitHub repository](https://github.com/TanmayGupta-play/Constellation_predictor)_
-
-2. **Create virtual environment (if needed):**
-
+2. **Run the build script:**
    ```bash
-   uv venv
+   chmod +x build.sh start.sh
+   ./build.sh
    ```
 
-3. **Install Dependencies**
-Use the requirements.txt in the project root to install development dependencies.
+3. **Configure environment variables:**
 
-⚠️ Note: Ignore the ConstellationPredictor/requirements.txt — it is used only for deployment purposes.
-   ```bash
-   uv pip install -r requirements.txt
-   ```
-
-4. **Configure environment variables:**
-
-   Create a `.env` file in the root directory (same folder as `manage.py`):
-
+   Create `.env` file in the project root:
    ```env
-   API-KEY="your_gemini_api_key_here"
+   GEMINI_API_KEY=your_gemini_api_key_here
+   SECRET_KEY=your_django_secret_key_here
+   DEBUG=True
+   ALLOWED_HOSTS=localhost,127.0.0.1
+   HF_SPACE=rverma0631/Constellation_YOLO
    ```
 
    Get your Gemini API key from [Google AI Studio](https://studio.google.com/apikey)
 
-5. **Setup database:**
-
+4. **Start the server:**
    ```bash
-   uv run python manage.py makemigrations
-   uv run python manage.py migrate
+   ./start.sh
    ```
 
-6. **Run the application:**
-   ```bash
-   cd ConstellationPredictor
-   uv run python manage.py runserver
-   ```
+5. **Access the application:**
 
-### Troubleshooting
+   Open your browser and navigate to `http://127.0.0.1:8000`
 
-If you encounter dependency issues, return to the root folder and reinstall:
+---
 
-```bash
-cd ..
-uv pip install -r requirements.txt
+## 🛠️ Technology Stack
+
+### Backend
+- **Framework**: Django 6.0.2
+- **Language**: Python 3.11-3.12
+- **Database**: SQLite (default) / PostgreSQL (optional)
+- **Package Manager**: uv
+
+### AI/ML
+- **Constellation Detection**: Custom YOLOv8 model (16 classes) — hosted on Hugging Face Spaces, called via `gradio-client`
+- **Speech Recognition**: Whisper (via Gradio Client — `rverma0631/Whisper`)
+- **Language Model**: Google Gemini AI (Gemini 2.0 Flash)
+- **Computer Vision**: OpenCV 4.11+
+
+### APIs & Services
+- **Gradio Client**: Remote YOLO & Whisper API integration
+- **Google Generative AI**: Chatbot intelligence
+- **gTTS**: Text-to-speech synthesis
+
+### Frontend
+- **HTML5/CSS3/JavaScript**: Responsive design
+- **Image Format**: WebP optimization for fast loading
+
+---
+
+## 📁 Project Structure
+
+```
+Constellation_Predict/
+├── build.sh                             # Setup and build script
+├── start.sh                             # Server startup script
+├── pyproject.toml                       # Project dependencies
+├── .gitignore                           # Git ignore rules
+│
+└── ConstellationPredictor/              # Main Django project
+    ├── manage.py                        # Django management script
+    ├── db.sqlite3                       # SQLite database
+    ├── .env.example                     # Environment template
+    │
+    ├── ConstellationPredictor/          # Project settings
+    │   ├── settings.py                  # Django configuration
+    │   ├── urls.py                      # URL routing
+    │   └── wsgi.py                      # WSGI configuration
+    │
+    ├── Predictor/                       # Core prediction engine
+    │   ├── static/images/               # 88 constellation images (WebP)
+    │   ├── templates/                   # HTML templates
+    │   ├── models.py                    # Database models
+    │   └── views.py                     # Prediction logic (calls HF Space API)
+    │
+    ├── chatbot/                         # AI chatbot module
+    │   ├── templates/                   # Chatbot interface
+    │   ├── views.py                     # Chatbot logic & Gemini integration
+    │   └── urls.py                      # Chatbot routes
+    │
+    └── Locator/                         # GPS & compass module
+        ├── templates/Locator/           # Location interface
+        ├── models.py                    # Location data models
+        ├── views.py                     # Location services
+        └── urls.py                      # Locator routes
 ```
 
-## Usage
+---
 
-### Navigation Routes
+## 🎯 Model Specifications
 
-The application provides several interactive routes accessible through the navigation bar:
+### Constellation Detection Model
 
-#### 🏠 **Home Page**
+Hosted at: [rverma0631/Constellation_YOLO](https://huggingface.co/spaces/rverma0631/Constellation_YOLO)
 
-Landing page with project overview and navigation
+| Metric | Value |
+|--------|-------|
+| **Architecture** | YOLOv8n |
+| **Classes** | 16 |
+| **mAP@50** | 95.8% |
+| **mAP@50-95** | 59.0% |
+| **Precision** | 90.5% |
+| **Recall** | 95.6% |
+| **Training Epochs** | 60 |
+
+### Detectable Constellations (16)
+
+| # | Constellation | # | Constellation |
+|---|--------------|---|--------------|
+| 1 | Aquila | 9 | Lyra |
+| 2 | Boötes | 10 | Moon |
+| 3 | Canis Major | 11 | Orion |
+| 4 | Canis Minor | 12 | Pleiades |
+| 5 | Cassiopeia | 13 | Sagittarius |
+| 6 | Cygnus | 14 | Scorpius |
+| 7 | Gemini | 15 | Taurus |
+| 8 | Leo | 16 | Ursa Major |
+
+---
+
+## 🌐 Application Routes
+
+| Route | Description |
+|-------|-------------|
+| `/` | Home page with project overview |
+| `/predict/` | Constellation prediction interface |
+| `/upload/` | Image upload for detection |
+| `/detect/` | Real-time detection |
+| `/database/` | Browse all 88 IAU constellations |
+| `/chatbot/` | AI assistant with voice support |
+| `/locator/` | GPS-based constellation finder |
+
+---
+
+## 📸 Application Screenshots
+
+### 🏠 Home Page
 ![Home Page](images/home.png)
 
-#### 🔮 **Predict**
-
-Choose between uploaded image or real database prediction
+### 🔮 Predict
 ![Predict Page](images/predict.png)
 
-#### 📚 **Database**
-
-Browse all 88 IAU-recognized constellations
-![Database Page](images/database.png)
-
-#### 🤖 **Chatbot**
-
-AI assistant with voice support (English/Hindi)
-![Chatbot Page](images/chatbot.png)
-
-#### 🧭 **Locator**
-
-GPS-based constellation finder with compass navigation
-![Locator Page](images/locator.png)
-
-#### 📤 **Upload**
-
-Direct image upload interface
+### 📤 Upload
 ![Upload Page](images/upload.png)
 
-#### 🎯 **Detect**
-
-Real-time constellation detection results
+### 🎯 Detect
 ![Detection Results](images/detect.png)
 
-### Key Functionalities
+### 📚 Database
+![Database Page](images/database.png)
 
-#### 🖼️ **Image Upload & Detection**
+### 🤖 Chatbot
+![Chatbot Page](images/chatbot.png)
 
-- Support for various image formats
-- AI-powered constellation identification
-- Detailed results with constellation metadata
+### 🧭 Locator
+![Locator Page](images/locator.png)
 
-#### 🎤 **Voice Interaction**
+---
 
-- Speech-to-text input
-- Text-to-speech output for responses
-- Toggle speech mode on/off
+## ⚙️ Configuration
 
-#### 🧭 **Location Services**
+### Environment Variables
 
-- Automatic location detection
-- Compass calibration for mobile devices
-- Nearest constellation recommendations
+```env
+# Required
+GEMINI_API_KEY=your_gemini_api_key_here
 
-## Testing
+# Django Settings
+SECRET_KEY=your_secret_key_here
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
 
-The repository includes dedicated testing resources:
+# Hugging Face Space (constellation model)
+HF_SPACE=rverma0631/Constellation_YOLO
 
-### 📁 **Test Images** (`/test/` folder)
-
-- Sample constellation images for model validation
-- Use these images to test the upload and detection functionality
-- Verify model accuracy with known constellation patterns
-- Perfect for demonstrating the system capabilities
-
-### 📸 **UI Screenshots** (`/images/` folder)
-
-- Complete visual documentation of all application routes
-- Reference images showing the user interface for each feature
-- Helpful for understanding the application flow before installation
-
-### Model Validation
-
-## Model Training
-
-- **Primary Dataset**: Custom constellation imagery
-- **Validation Dataset**: COCO dataset integration
-- **Purpose**: Prevents false positives from everyday objects
-- **Accuracy**: Optimized for celestial object recognition
-
-## Project Structure
-
-```
-Constellation_predictor-main/
-├── images/                              # UI Screenshots for documentation
-│   ├── home.png                         # Home page interface
-│   ├── predict.png                      # Prediction selection page
-│   ├── database.png                     # Constellation database view
-│   ├── chatbot.png                      # AI chatbot interface
-│   ├── locator.png                      # GPS locator with compass
-│   ├── upload.png                       # Image upload interface
-│   └── detect.png                       # Detection results display
-├── test/                                # Test images for model validation
-│   └── ...                              # Sample constellation images for testing
-├── ConstellationPredictor/              # Main Django project directory
-│   ├── chatbot/                         # Chatbot application
-│   │   ├── templates/                   # Chatbot HTML templates
-│   │   ├── views.py                     # Chatbot logic and AI integration
-│   │   └── ...                          # Standard Django app files
-│   ├── ConstellationPredictor/          # Django project settings
-│   │   ├── settings.py                  # Project configuration
-│   │   ├── urls.py                      # URL routing
-│   │   └── ...                          # ASGI/WSGI configurations
-│   ├── Locator/                         # GPS and compass functionality
-│   │   ├── templates/Locator/           # Location-based templates
-│   │   ├── models.py                    # Location data models
-│   │   └── ...                          # Location services logic
-│   ├── Predictor/                       # Core prediction engine
-│   │   ├── REAL_TIME_DETECTOR/          # YOLO model training data
-│   │   │   ├── runs/                    # Training results and metrics
-│   │   │   │   ├── detect/              # Detection test results
-│   │   │   │   └── train/               # Training performance data
-│   │   │   ├── weights/                 # Pre-trained model weights
-│   │   │   │   ├── best.pt              # Best performing model
-│   │   │   │   └── last.pt              # Latest checkpoint
-│   │   │   ├── yolo11n.pt               # YOLO v11 nano model
-│   │   │   └── yolov8n.pt               # YOLO v8 nano model
-│   │   ├── static/                      # Static assets
-│   │   │   └── images/                  # Constellation image database (88 images)
-│   │   │       ├── image0.webp          # IAU constellation #0
-│   │   │       ├── image1.webp          # IAU constellation #1
-│   │   │       └── ...                  # (Complete set of 88 constellations)
-│   │   ├── templates/                   # Prediction interface templates
-│   │   │   ├── base.html                # Base template layout
-│   │   │   ├── database.html            # Constellation database view
-│   │   │   ├── detect.html              # Detection results page
-│   │   │   ├── home.html                # Landing page
-│   │   │   ├── predict.html             # Prediction interface
-│   │   │   ├── results.html             # Analysis results
-│   │   │   └── upload.html              # Image upload interface
-│   │   └── views.py                     # Prediction logic and ML integration
-│   ├── db.sqlite3                       # SQLite database
-│   ├── manage.py                        # Django management script
-│   └── requirements.txt                 # Python dependencies
-├── main.py                              # Standalone execution script
-├── pyproject.toml                       # Project metadata and build config
-├── README.md                            # Project documentation
-├── requirements.txt                     # Root-level dependencies
-└── uv.lock                              # UV package lock file
+# Optional: PostgreSQL (default is SQLite)
+# DATABASE_URL=postgresql://user:password@localhost:5432/dbname
 ```
 
-### Key Components Explained
+### Production Deployment
 
-#### 🧠 **Predictor Module**
+1. Set `DEBUG=False`
+2. Configure `ALLOWED_HOSTS` with your domain
+3. Generate a strong `SECRET_KEY`
+4. Optionally configure PostgreSQL via `DATABASE_URL`
 
-The core of the application containing the machine learning pipeline:
+---
 
-- **REAL_TIME_DETECTOR**: Houses YOLO model configurations and training artifacts
-- **Training Results**: Complete metrics including confusion matrices, F1 curves, and performance graphs
-- **Model Weights**: Pre-trained YOLO models (v8 and v11) optimized for constellation detection
-- **Static Images**: Complete database of all 88 IAU-recognized constellations in WebP format for optimal loading
+## 📦 Core Dependencies
 
-#### 🤖 **Chatbot Module**
+| Package | Purpose |
+|---------|---------|
+| `django>=5.2.3` | Web framework |
+| `gradio-client>=1.3.0` | YOLO & Whisper API calls |
+| `opencv-python>=4.11.0` | Image preprocessing |
+| `google-generativeai>=0.8.0` | Gemini AI chatbot |
+| `gtts>=2.5.4` | Text-to-speech |
+| `python-dotenv>=1.0.0` | Environment management |
+| `pillow>=11.0.0` | Image processing |
+| `numpy>=2.0.0` | Numerical computing |
 
-AI-powered conversational interface:
+> **No local ML models required** — YOLO inference runs on Hugging Face Spaces.
 
-- Integrates with Google Gemini API for natural language processing
-- Supports multilingual interactions (English/Hindi)
-- Voice recognition and text-to-speech capabilities
+---
 
-#### 🗺️ **Locator Module**
+## 🚢 Deployment
 
-Location-based constellation finding:
+```bash
+# 1. Build (run once)
+./build.sh
 
-- GPS integration for position detection
-- Compass calibration for mobile devices
-- Real-time constellation positioning algorithms
-
-#### 📊 **Training Data & Models**
-
-- **YOLO Integration**: Custom-trained YOLO models for constellation detection
-- **COCO Dataset Validation**: Prevents false positives from terrestrial objects
-- **Performance Metrics**: Comprehensive training results with visual analytics
-- **Model Versioning**: Multiple model checkpoints for optimal performance
-
-## Technology Stack
-
-- **Backend**: Django/Python
-- **AI/ML**: YOLO v8/v11 with custom constellation training
-- **Computer Vision**: OpenCV and custom detection algorithms
-- **APIs**: Google Gemini AI integration
-- **Location Services**: GPS/Compass integration with mobile calibration
-- **Audio**: Speech recognition and synthesis
-- **Database**: SQLite with Django ORM for constellation metadata
-- **Frontend**: HTML5, CSS3, JavaScript with responsive design
-- **Image Processing**: WebP optimization for fast loading
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## Configuration & Optimization
-
-### Audio Processing Enhancement
-
-For improved Hindi language support in the chatbot, update the Whisper model configuration:
-
-**File**: `chatbot/views.py`
-
-Change the following line:
-
-```python
-# Default configuration
-whisper_model = whisper.load_model("base")
-
-# Enhanced Hindi support
-whisper_model = whisper.load_model("medium")
+# 2. Start server
+./start.sh
 ```
 
-**Model Size Comparison:**
+**Deployment size**: ~200 MB (no PyTorch/YOLO weights needed locally)
 
-- `base`: Faster processing, basic multilingual support
-- `medium`: Better accuracy for Hindi speech recognition, slightly slower processing
-- Recommended for production use with Hindi audio input
+---
 
-### Environment Configuration
+## 🌟 Acknowledgments
 
-## License
-
-This project is open source. Please check the repository for specific license information.
-
-## Support
-
-For issues, questions, or contributions, please visit the [GitHub repository](https://github.com/TanmayGupta-play/Constellation_predictor) or open an issue.
+- **Ultralytics YOLOv8**: Object detection framework
+- **Hugging Face Spaces**: Model hosting
+- **Google Gemini**: AI language model
+- **IAU**: International Astronomical Union for constellation standards
 
 ---
 

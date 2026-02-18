@@ -1,13 +1,18 @@
 [project]
-name = "cp"
+name = "constellation-predictor"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI-powered constellation detection and identification system"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.13"
 dependencies = [
     "django>=5.2.3",
+    "opencv-python-headless>=4.11.0",
+    "google-generativeai>=0.8.0",
     "gtts>=2.5.4",
-    "openai-whisper==20231117",
-    "pydub>=0.25.1",
-    "pygame>=2.6.1",
+    "python-dotenv>=1.0.0",
+    "psycopg2-binary>=2.9.0",
+    "dj-database-url>=2.0.0",
+    "gradio-client>=0.10.0",
+    "pillow>=11.0.0",
+    "numpy>=2.0.0",
 ]

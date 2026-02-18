@@ -83,15 +83,15 @@ def find_constellations(request):
                 })
             
             # Configure Gemini AI
-            gemini_api_key = os.getenv('API-KEY')
+            gemini_api_key = os.getenv('GEMINI_API_KEY')
             if not gemini_api_key:
                 return JsonResponse({
                     'status': 'error', 
                     'message': 'Gemini API key not configured'
                 })
             
-            genai.configure(api_key="AIzaSyA_xoVq9OqFRrwX7lhHLMOM2lodCQm08Os")
-            model = genai.GenerativeModel('gemini-2.0-flash')
+            genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
+            model = genai.GenerativeModel('gemini-3-flash-preview')
             
             current_time = datetime.now()
             current_hour = current_time.hour
