@@ -1,6 +1,6 @@
 # Constellation Predictor 🌟
 
-[Deployed Link](https://constellationpredict-production.up.railway.app/)
+[Deployed Link](https://r910-constellation-predictor.hf.space/)
 
 A comprehensive web application for constellation identification and exploration, featuring AI-powered image recognition, real-time location services, and multilingual chatbot assistance.
 
